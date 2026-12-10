@@ -1,0 +1,36 @@
+-----BEGIN PGP SIGNED MESSAGE-----
+Hash: SHA512
+
+Codename: resolute
+Date: Thu, 10 Dec 2026 02:14:09 UTC
+Architectures: amd64
+Components: main
+Description: smeinecke/handbrake-deb
+MD5Sum:
+ 0382f44b90224b54a3b0a107d7efecac 3022 main/binary-amd64/Packages
+ c855f1bf1ce37adc5a3212b607720fab 1104 main/binary-amd64/Packages.gz
+ bc4a684e2508824daad740ab66c5eaa6 73 main/binary-amd64/Release
+SHA1:
+ 26f55381ede35bbcfc508820da90a37ab6dd18be 3022 main/binary-amd64/Packages
+ a96d4488025553b5ec7325a03d60d2414e1f16f7 1104 main/binary-amd64/Packages.gz
+ 1be3de87c95a26028939c8d762f1f0d9ec5e89ad 73 main/binary-amd64/Release
+SHA256:
+ a62222ac72be926da77a7ade0c8a204c1ab516115eab4afd00dae70e6def2f8b 3022 main/binary-amd64/Packages
+ ebddb01508d18457a3baabc16c818e91d26c7b4b049d325a7d56806d1c3d656a 1104 main/binary-amd64/Packages.gz
+ 81ef8ceddcd65bc1bbac170b9744ec721f77748866000f31b74fcffa9de4b0f6 73 main/binary-amd64/Release
+-----BEGIN PGP SIGNATURE-----
+
+iQIzBAEBCgAdFiEESb7MwvPCo2nPWluR27YSoHgZaa0FAmsaCvEACgkQ27YSoHgZ
+aa0LkhAAtl5eKHNPWYxgQOPWUswkCyKA1mmGcpvHS/SwsJf5M+jKpJaLmts7UOrY
+GBeRBxeMff+lzAQBzD3CGtRlMuXmF0DjHFHpC7vxvswij3W74AtXpf1tam9OptcA
+lFtUFe5k4/UhQyGeA5kR8Ndg1w7f7aJpQUnod196WJzwSEfJPwkrhykHN4oqiXQi
+RaV2y/V4v+/Tpzs/T3qOSc2UwuXLbz5jIohR7R09cY1gQTr/WtkpBL+7uojtAiBA
+tpqbTHI6DvUES9LVaUKRMSpFdGc1+Rq7MTT/SFqxLstCfQx8d1vbQd/7Jfg8S4SU
+SkkROM1PyXLS9GWY2TCdIMqNKtFnKjyugg2747o/dNC8DMTD7napwYeSgBoq6cGP
+iBWhuNq5F0KBM0l4WDgAD4n08fKuOUYF5cLWmJeAHqnDxjn/iBf3U2YeuUS+jTzS
+vDnySe+IMPwcXYNmBeEUXB+cpF3U5uL7nYGL2tz1cuEFBc6kiPt/Exhx3zIovePm
+mkYclJ7rQHgdfrowoF+XT16YloJjaI1e3yxXc9YTuO33Zape221TBdnTg/1lNZqR
+73bo0MSldU2R76LhP9tQyzosOZ6w5puGCW9ULdzuLf9Kh31bWDPJZwzPMa0EVZ/6
+69Fnr2o0pMkdmD/LD3WUl+1FBTETaVB2jAdJBBiNIV4raf+SNgM=
+=tcBl
+-----END PGP SIGNATURE-----

@@ -2,7 +2,7 @@
 Hash: SHA512
 
 Codename: focal
-Date: Wed, 10 Jun 2026 23:39:43 UTC
+Date: Thu, 10 Dec 2026 02:14:09 UTC
 Architectures: amd64
 Components: main
 Description: smeinecke/handbrake-deb
@@ -20,17 +20,17 @@ SHA256:
  81ef8ceddcd65bc1bbac170b9744ec721f77748866000f31b74fcffa9de4b0f6 73 main/binary-amd64/Release
 -----BEGIN PGP SIGNATURE-----
 
-iQIzBAEBCgAdFiEESb7MwvPCo2nPWluR27YSoHgZaa0FAmop9b8ACgkQ27YSoHgZ
-aa1nrRAAimhwKoiFVoSEr/TLsQFcUcuLvYxhDUZQy4dvCR9vscNRv8xI9yKzJuvJ
-lWlzLPZJOCOkOE4AcXrcsny/XXkCmQWZE83NRk/Oo8ogZa6ZVw4EmgIjI/PlekV0
-cMx2b/104vniBERgjrfGHC949W+GkgwY3EP+gc8TgMkGyrDMBoPYTamWNwNyAKDu
-p6Rit5grtOCTyB5cC5fWHr4tKwhuTGcnTshJWEKhue5xsO0rFGjFoJvnPlv5PQwf
-xpR5FGO7d/uGuisIeLyWdYu5sOCfFQI0cYN79b2MMK530+BIJfy63YfPOIU6+D4Q
-5NA/iTDSkSOCdm0mSBNwo7TN+fnVZZ7Z9vxVNufKZxGk7yTCgNN9ZHEuFcn8Ek/y
-8QgdTjMfEmPBTk7rX1PWHWz4o+//6GeQPI8YXIHNmotJ8naQvIm59YzrTmikyBqP
-EW3+cIyxyv8rfrLbwf3empO2TbW5upeE1IR/bqK2KxkIJkE7ISweOpP5TThKLIAP
-1ZS32phl88VkUvOjuhG/tWB0cbNuncvtrLnct7sOlMi21WTyqlBQLNh56Vg2UVMd
-EuiHDrDcttmDCM1CgcH5DHpe3YaUOGnZhX5ioCv7KluazPxfy3ExHD+PICagmhc0
-JXTXwoSOdbOfUxh5L9o2bJ9n9WC4ffLkm/70ukz2ZIttM+bG/x8=
-=/UVu
+iQIzBAEBCgAdFiEESb7MwvPCo2nPWluR27YSoHgZaa0FAmsaCvEACgkQ27YSoHgZ
+aa1Izg/9FQUvsQznNEh4SNf6e79oAYQFuZaTaKtvAY7TuAZAk1AZobwhNYOKOliC
+4D+d6bOBiaWpkPjNpl3yj+jOFnOyyneW9Lh/plCSdW/QeVEm+xZ2cC/ayy7L477P
+jv3xQvtTyWfuCXx5c5qTkaePZNVHt5N0RzVsfnmtufVzMM+5Qq+e5bH+j3amLotK
+PxhaxGuiqdCnBApXxp5cpiGp5h+qoFoKt85E7QNe1bv8Loc+FSwmLaixsusMNNPv
+P7FsrUjnRh20J99fqbquPi+swBT7GPyDg6CxDsLR6jfWOoW99hYLZ6IPAf9EQjgc
+mqQDDVbhfXKrIiCu+5tIBdQF4aiU60UauM57i5cRsuOGpTbttDQjRW/g1ISxStG9
+qzcuArSsQxm0zT/BC+KGpe7ySKcdOl22WWXB2huHVoDDCPFupdP+wsMXuAcU04kW
+lAazIAwbHnyrjxpOOrbnPmLvWkuwMYzbfJ0YYHXiIXOi1Y2490QzvjRGklnNgPZV
+IfFEFKQuV6n7MyuNioiQDirYvtG7S9HuvxHpDHyQ+lrHUTLBEm9P3WciJMZTkuN2
+MkBTIu2Uar/qw4N7HelwPdcssB8hfsNfKUXm6vf6SwOJZTj0rPpCuJyR8KNFW/gO
+iksxBb/FN4CYRmtoZ/ieZIrsfBN0H5HZZEh0w0NT2Ziv2B+EDmg=
+=h+Ke
 -----END PGP SIGNATURE-----

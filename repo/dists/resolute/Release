@@ -1,0 +1,17 @@
+Codename: resolute
+Date: Thu, 10 Dec 2026 02:14:09 UTC
+Architectures: amd64
+Components: main
+Description: smeinecke/handbrake-deb
+MD5Sum:
+ 0382f44b90224b54a3b0a107d7efecac 3022 main/binary-amd64/Packages
+ c855f1bf1ce37adc5a3212b607720fab 1104 main/binary-amd64/Packages.gz
+ bc4a684e2508824daad740ab66c5eaa6 73 main/binary-amd64/Release
+SHA1:
+ 26f55381ede35bbcfc508820da90a37ab6dd18be 3022 main/binary-amd64/Packages
+ a96d4488025553b5ec7325a03d60d2414e1f16f7 1104 main/binary-amd64/Packages.gz
+ 1be3de87c95a26028939c8d762f1f0d9ec5e89ad 73 main/binary-amd64/Release
+SHA256:
+ a62222ac72be926da77a7ade0c8a204c1ab516115eab4afd00dae70e6def2f8b 3022 main/binary-amd64/Packages
+ ebddb01508d18457a3baabc16c818e91d26c7b4b049d325a7d56806d1c3d656a 1104 main/binary-amd64/Packages.gz
+ 81ef8ceddcd65bc1bbac170b9744ec721f77748866000f31b74fcffa9de4b0f6 73 main/binary-amd64/Release
