@@ -75,7 +75,7 @@ jobs:
           fi
           echo "downloaded ${count} packages"
       - name: Github pages APT repo
-        uses: smeinecke/apt-repo-action@v2.2.1
+        uses: smeinecke/apt-repo-action@v2.3.0
         with:
           github_token: ${{ secrets.GH_PAT }}
           repo_supported_arch: amd64
