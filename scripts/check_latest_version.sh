@@ -21,32 +21,35 @@ normalize_version() {
                            -e 's/-\(rc\|beta\|alpha\|pre\)/~\1/g'
 }
 
-# Compare two versions. Returns:
-#   0 if equal
-#   1 if $1 > $2 (newer)
-#   2 if $1 < $2 (older)
+# Compare two versions. Prints the result on stdout:
+#   equal if both versions are equal
+#   newer if $1 > $2
+#   older if $1 < $2
 vercomp() {
     local v1 v2
     v1=$(normalize_version "$1")
     v2=$(normalize_version "$2")
 
     if [ -z "$v1" ] || [ -z "$v2" ]; then
+        echo "equal"
         return 0
     fi
 
     # Prefer dpkg's version comparison when available; it handles ~ and pre.
     if command -v dpkg >/dev/null 2>&1; then
         if dpkg --compare-versions "$v1" gt "$v2"; then
-            return 1
+            echo "newer"
         elif dpkg --compare-versions "$v1" lt "$v2"; then
-            return 2
+            echo "older"
         else
-            return 0
+            echo "equal"
         fi
+        return 0
     fi
 
     # Fallback: pure numeric dot comparison.
     if [ "$v1" = "$v2" ]; then
+        echo "equal"
         return 0
     fi
 
@@ -55,6 +58,7 @@ vercomp() {
     read -r -a a1 <<< "$v1"
     read -r -a a2 <<< "$v2"
 
+    local result=equal
     for ((i=${#a1[@]}; i<${#a2[@]}; i++)); do
         a1[i]=0
     done
@@ -67,13 +71,61 @@ vercomp() {
         [ -z "$n1" ] && n1=0
         [ -z "$n2" ] && n2=0
         if ((10#${n1} > 10#${n2})); then
-            return 1
+            result=newer
+            break
         fi
         if ((10#${n1} < 10#${n2})); then
-            return 2
+            result=older
+            break
         fi
     done
+    echo "$result"
     return 0
+}
+
+# Fetch the latest release tag of a GitHub repository.
+# Usage: get_latest_tag <repo> <allow_not_found>
+# Prints the tag on stdout. When allow_not_found is "true" and the repository
+# has no releases at all (HTTP 404), prints nothing and returns success so the
+# caller can treat it as the first release. Any other failure is an error.
+get_latest_tag() {
+    local repo="$1" allow_not_found="$2"
+    local url="https://api.github.com/repos/${repo}/releases/latest"
+    local -a curl_args=(-sS -L --max-time 30 -w '\n%{http_code}')
+
+    local token="${GH_TOKEN:-${GITHUB_TOKEN:-}}"
+    if [ -n "$token" ]; then
+        curl_args+=(-H "Authorization: Bearer ${token}")
+    fi
+    curl_args+=(-H "Accept: application/vnd.github+json")
+
+    local response status body
+    if ! response=$(curl "${curl_args[@]}" "$url" 2>/dev/null); then
+        echo "::error::Failed to query GitHub API for ${repo} (network error)" >&2
+        return 1
+    fi
+
+    status="${response##*$'\n'}"
+    body="${response%$'\n'*}"
+
+    if [ "$status" = "404" ] && [ "$allow_not_found" = "true" ]; then
+        return 0
+    fi
+    if [ "$status" != "200" ]; then
+        echo "::error::GitHub API request for ${repo} failed with HTTP status ${status}" >&2
+        return 1
+    fi
+
+    local tag
+    if ! tag=$(printf '%s' "$body" | jq -er '.tag_name // empty' 2>/dev/null); then
+        echo "::error::GitHub API response for ${repo} did not contain a valid tag_name" >&2
+        return 1
+    fi
+    if [ -z "$tag" ] || [ "$tag" = "null" ]; then
+        echo "::error::GitHub API response for ${repo} returned an empty tag_name" >&2
+        return 1
+    fi
+    printf '%s' "$tag"
 }
 
 if [ -z "$1" ]; then
@@ -86,7 +138,7 @@ fi
 echo "Checking for updates for repository: $1"
 
 echo "Fetching latest release from GitHub for $1..."
-remote_current_release=$(curl -sL "https://api.github.com/repos/$1/releases/latest" | jq -r '.tag_name')
+remote_current_release=$(get_latest_tag "$1" false)
 echo "Raw tag name from remote: ${remote_current_release}"
 echo "remote_current_release=${remote_current_release}" >> "$GITHUB_OUTPUT"
 
@@ -104,7 +156,9 @@ if [ -z "$local_repo" ]; then
 fi
 
 echo "Fetching latest release from GitHub for ${local_repo}..."
-own_current_release=$(curl -sL "https://api.github.com/repos/${local_repo}/releases/latest" | jq -r '.tag_name')
+# A missing local release (HTTP 404) is expected before the first release and
+# yields an empty version instead of an error.
+own_current_release=$(get_latest_tag "$local_repo" true)
 echo "Raw tag name from local: ${own_current_release}"
 echo "own_current_release=${own_current_release}" >> "$GITHUB_OUTPUT"
 
@@ -123,12 +177,7 @@ if [ -z "$own_current_release" ]; then
     echo "No local version found, treating as new release"
     op='newer'
 else
-    vercomp "$remote_current_release" "$own_current_release"
-    case $? in
-        0) op='equal' ;;
-        1) op='newer' ;;
-        2) op='older' ;;
-    esac
+    op=$(vercomp "$remote_current_release" "$own_current_release")
 fi
 
 echo "Version comparison result: ${op}"
