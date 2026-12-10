@@ -1,0 +1,96 @@
+# Manually re-import the packages of an existing GitHub release into the
+# APT repository, e.g. to repair the published repository state without
+# rebuilding everything.
+#
+# Already-imported packages are skipped, so re-running is safe. To replace
+# package contents for a version that is already published, remove it from
+# the gh-pages branch manually first.
+
+name: republish release to APT repo
+on:
+  workflow_dispatch:
+    inputs:
+      hb_tag:
+        description: "HandBrake Version Tag"
+        default: "1.11.2"
+        required: true
+
+permissions:
+  contents: read
+  packages: read
+
+jobs:
+  republish:
+    name: Republish
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    concurrency:
+      group: apt-repo-publish
+      cancel-in-progress: false
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+      - name: Normalize HandBrake tag
+        id: vars
+        run: |
+          tag="${{ github.event.inputs.hb_tag }}"
+          tag="${tag#v}"
+          tag="${tag#V}"
+          tag="${tag#Release/}"
+          tag="${tag#release/}"
+          echo "hb_tag=${tag}" >> "$GITHUB_OUTPUT"
+          echo "Normalized HandBrake tag: ${tag}"
+      # GitHub rewrites '~' to '.' in release asset filenames, so the
+      # download URLs use dots. Save the files with the original tilde
+      # names because the apt repo action parses the target distribution
+      # from the version part of the .deb filename.
+      - name: Download release assets
+        env:
+          HB_TAG: ${{ steps.vars.outputs.hb_tag }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -e
+          mkdir -p debs
+          cd debs
+          count=0
+          for flavor in trixie bookworm bullseye noble resolute jammy focal; do
+            for pkg in handbrake handbrake-cli; do
+              url="https://github.com/${REPO}/releases/download/${HB_TAG}/${pkg}_${HB_TAG}.${flavor}_amd64.deb"
+              out="${pkg}_${HB_TAG}~${flavor}_amd64.deb"
+              if wget -q -O "$out" "$url"; then
+                echo "downloaded $out"
+                count=$((count + 1))
+              else
+                # Missing assets are expected: bullseye/focal have no GUI
+                # package and older releases predate some flavors.
+                rm -f "$out"
+                echo "::warning::asset not found, skipping: ${pkg} ${flavor}"
+              fi
+            done
+          done
+          ls -l
+          if [ "$count" -eq 0 ]; then
+            echo "::error::no release assets found for tag ${HB_TAG}"
+            exit 1
+          fi
+          echo "downloaded ${count} packages"
+      - name: Github pages APT repo
+        uses: smeinecke/apt-repo-action@v2.2.1
+        with:
+          github_token: ${{ secrets.GH_PAT }}
+          repo_supported_arch: amd64
+          repo_supported_version: |
+            trixie
+            bookworm
+            bullseye
+            focal
+            jammy
+            noble
+            resolute
+          file: |
+            debs/*.deb
+          version_by_filename: true
+          skip_duplicates: true
+          private_key: ${{ secrets.APT_SIGNING_KEY }}
+          key_passphrase: ""
+          debug: 1
