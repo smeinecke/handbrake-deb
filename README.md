@@ -5,22 +5,17 @@ This build includes support for **fdk-aac**, **numa**, **Intel QSV**, and **NVID
 Note: the normal/stock HandBrake build typically does not include **fdk-aac**, **numa** or **Intel QSV** enabled out of the box.
 
 ## Supported distributions
-- **APT repository**
-  - bullseye
+- **APT repository / build flavors**
+  - bullseye (CLI only)
   - bookworm
   - trixie
-  - focal
+  - focal (CLI only)
   - jammy
   - noble
   - resolute
-- **Build flavors**
-  - bullseye
-  - bookworm
-  - trixie
-  - focal
-  - jammy
-  - noble
-  - resolute
+
+Flavors marked "CLI only" do not ship the GTK graphical interface (`ghb`);
+their base systems are too old for the GTK4 dependency HandBrake requires.
 
 ## Use the APT repository
 - **One-liner**
@@ -68,6 +63,12 @@ Install packages:
 
 ```bash
 sudo apt-get install -y handbrake handbrake-cli
+```
+
+On the CLI-only flavors (bullseye, focal) install just the CLI package:
+
+```bash
+sudo apt-get install -y handbrake-cli
 ```
 
 ## Build locally (Docker)

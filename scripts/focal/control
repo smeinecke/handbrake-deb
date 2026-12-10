@@ -36,24 +36,6 @@ Build-Depends:
  yasm (>= 1.2)
 Rules-Requires-Root: no
 
-Package: handbrake
-Priority: optional
-Architecture: any
-Depends:
- ${misc:Depends},
- ${shlibs:Depends}
-Recommends:
- gstreamer1.0-libav,
- gstreamer1.0-pulseaudio | gstreamer1.0-alsa,
- gstreamer1.0-x
-Description: versatile DVD ripper and video transcoder (GTK+ GUI)
- HandBrake is a versatile, easy-to-use tool for converting DVDs and other
- videos into H.264, XViD, or Ogg formatted media. It's particularly useful
- for making videos that are compatible with portable video devices such as
- the Apple iPod/iPhone or Sony PSP.
- .
- This package contains the graphical variant, ghb.
-
 Package: handbrake-cli
 Priority: optional
 Architecture: any
