@@ -19,6 +19,7 @@ jobs:
   build:
     name: Build packages
     runs-on: ubuntu-latest
+    timeout-minutes: 240
     strategy:
       fail-fast: false
       matrix:
@@ -47,8 +48,9 @@ jobs:
           echo "hb_tag=${tag}" >> "$GITHUB_OUTPUT"
           echo "HB_TAG=${tag}" >> "$GITHUB_ENV"
           echo "Normalized HandBrake tag: ${tag}"
-      - name: Cache build
-        uses: actions/cache@v6
+      - name: Restore build cache
+        uses: actions/cache/restore@v6
+        id: cache-build
         with:
           path: |
             cache
@@ -60,13 +62,25 @@ jobs:
         env:
           DEB_FLAVOR: "${{ matrix.os-version }}"
           HB_TAG: "${{ steps.vars.outputs.hb_tag }}"
-      - name: Cache build
+      # Cache entries are immutable; on an exact hit there is nothing to
+      # update and saving again would only fail to reserve the key.
+      - name: Save build cache
         uses: actions/cache/save@v6
-        if: always()
+        if: success() && steps.cache-build.outputs.cache-hit != 'true'
         with:
           path: |
             cache
           key: "${{ matrix.os-version }}-build-cache-${{ steps.vars.outputs.hb_tag }}"
+      - name: Smoke test packages
+        run: |
+          set -e
+          apt-get update
+          apt-get install -y ./handbrake-cli_*.deb
+          HandBrakeCLI --version
+          if compgen -G "./handbrake_*.deb" > /dev/null; then
+            apt-get install -y ./handbrake_*.deb
+            command -v ghb
+          fi
       - name: Upload deb files
         uses: actions/upload-artifact@v7
         with:
@@ -76,6 +90,7 @@ jobs:
   merge-artefacts:
     name: Merge all deb files to single artifact
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     needs: build
     steps:
       - name: debian-packages
@@ -85,6 +100,7 @@ jobs:
     name: Add package to release
     needs: merge-artefacts
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/download-artifact@v8
         with:
@@ -98,6 +114,12 @@ jobs:
   add_repo:
     name: Add packages to public debian repository
     runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # The apt-repo-action pushes to the shared gh-pages branch, so all
+    # publishing jobs across the release workflows must serialize.
+    concurrency:
+      group: apt-repo-publish
+      cancel-in-progress: false
     needs: merge-artefacts
     steps:
       - uses: actions/download-artifact@v8

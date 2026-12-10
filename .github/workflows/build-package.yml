@@ -33,6 +33,7 @@ jobs:
   build:
     name: Build
     runs-on: ubuntu-22.04
+    timeout-minutes: 240
     container:
       image: "ghcr.io/${{ github.repository_owner }}/handbrake-custom-build:${{ github.event.inputs.flavor }}"
       options: --privileged --device /dev/fuse
@@ -52,8 +53,9 @@ jobs:
           tag="${tag#release/}"
           echo "hb_tag=${tag}" >> "$GITHUB_OUTPUT"
           echo "Normalized HandBrake tag: ${tag}"
-      - name: Cache build
-        uses: actions/cache@v6
+      - name: Restore build cache
+        uses: actions/cache/restore@v6
+        id: cache-build
         with:
           path: |
             cache
@@ -65,26 +67,54 @@ jobs:
         env:
           DEB_FLAVOR: "${{ github.event.inputs.flavor }}"
           HB_TAG: "${{ steps.vars.outputs.hb_tag }}"
-      - name: Cache build
+      # Cache entries are immutable; on an exact hit there is nothing to
+      # update and saving again would only fail to reserve the key.
+      - name: Save build cache
         uses: actions/cache/save@v6
-        if: always()
+        if: success() && steps.cache-build.outputs.cache-hit != 'true'
         with:
           path: |
             cache
           key: "${{ github.event.inputs.flavor }}-build-cache-${{ steps.vars.outputs.hb_tag }}"
+      - name: Smoke test packages
+        run: |
+          set -e
+          apt-get update
+          apt-get install -y ./handbrake-cli_*.deb
+          HandBrakeCLI --version
+          if compgen -G "./handbrake_*.deb" > /dev/null; then
+            apt-get install -y ./handbrake_*.deb
+            command -v ghb
+          fi
       - name: Upload deb files
         uses: actions/upload-artifact@v7
         with:
           name: packages
           path: ./*.deb
+
+  publish:
+    name: Publish
+    needs: build
+    # github.event.inputs values are strings for workflow_dispatch, so the
+    # boolean input must be compared against the string 'true'.
+    if: github.event.inputs.release == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    concurrency:
+      group: apt-repo-publish
+      cancel-in-progress: false
+    steps:
+      - name: Download deb files
+        uses: actions/download-artifact@v8
+        with:
+          name: packages
       - name: Release
         uses: softprops/action-gh-release@v3
-        if: (startsWith(github.ref, 'refs/tags/') && github.event.inputs.release == true)
+        if: startsWith(github.ref, 'refs/tags/')
         with:
           files: ./*.deb
       - name: Github pages APT repo
         uses: smeinecke/apt-repo-action@v2.2.1
-        if: github.event.inputs.release == true
         with:
           github_token: ${{ secrets.GH_PAT }}
           repo_supported_arch: amd64
@@ -96,9 +126,11 @@ jobs:
             jammy
             noble
             resolute
+          # The artifact of the build job contains exactly the packages of
+          # this flavor, so a plain glob covers both GUI and CLI-only
+          # flavors without enumerating filenames.
           file: |
-            handbrake_${{ steps.vars.outputs.hb_tag }}~${{ github.event.inputs.flavor }}_amd64.deb
-            handbrake-cli_${{ steps.vars.outputs.hb_tag }}~${{ github.event.inputs.flavor }}_amd64.deb
+            *.deb
           file_target_version: ${{ github.event.inputs.flavor }}
           private_key: ${{ secrets.APT_SIGNING_KEY }}
           key_passphrase: ""
