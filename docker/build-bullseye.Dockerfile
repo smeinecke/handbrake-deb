@@ -35,12 +35,15 @@ RUN set -e \
     && rm -rf /tmp/* /var/tmp/* /var/log/*
 
 # HandBrake 1.11.2+ requires autoconf 2.71; bullseye only has 2.69.
-# Install the package directly from a Debian snapshot.
+# Install the package directly from a Debian snapshot. Local .deb files
+# get no repository signature verification from apt, so pin the sha256.
+ARG AUTOCONF_SHA256=7d798ed8c21fc7387127de1dfdb4640003d8ba033ae5a1ff29559610cbd0c323
 RUN set -e \
     && apt-get update \
     && apt-get -y install wget ca-certificates \
     && cd /tmp \
-    && wget http://snapshot.debian.org/archive/debian/20230114T205500Z/pool/main/a/autoconf/autoconf_2.71-3_all.deb \
+    && wget https://snapshot.debian.org/archive/debian/20230114T205500Z/pool/main/a/autoconf/autoconf_2.71-3_all.deb \
+    && echo "${AUTOCONF_SHA256}  autoconf_2.71-3_all.deb" | sha256sum -c - \
     && apt-get install -y ./autoconf_2.71-3_all.deb \
     && rm -f autoconf_2.71-3_all.deb \
     && rm -rf /var/lib/apt/lists/* \
@@ -49,11 +52,19 @@ RUN set -e \
 # gtk stuff removed (gtk4 not supported in bullseye)
 
 # Get Rust
-RUN curl https://sh.rustup.rs -sSf | bash -s -- -y
+# Get Rust via pinned, checksum-verified rustup installer
+ARG RUSTUP_VERSION=1.29.1
+ARG RUSTUP_SHA256=dda7234360b7f578ca8b0ddcb80145646fa61a67c1720a5abc7051b35c9fcb71
+RUN curl -fsSL -o /tmp/rustup-init "https://static.rust-lang.org/rustup/archive/${RUSTUP_VERSION}/x86_64-unknown-linux-gnu/rustup-init" \
+    && echo "${RUSTUP_SHA256}  /tmp/rustup-init" | sha256sum -c - \
+    && chmod +x /tmp/rustup-init \
+    && /tmp/rustup-init -y \
+    && rm -f /tmp/rustup-init
 ENV PATH="/root/.cargo/bin:${PATH}"
 
 # set default
-RUN cargo install cargo-c && rustup default stable
+# Install pinned cargo-c (rustup default toolchain is already stable)
+RUN cargo install cargo-c --locked --version '=0.10.28+cargo-0.101.0'
 
 ADD bin/cargo-wrapper /root/.cargo/bin/cargo-wrapper
 RUN mkdir -p /root/.cargo/bin/orig && \
@@ -61,4 +72,4 @@ RUN mkdir -p /root/.cargo/bin/orig && \
     chmod +x /root/.cargo/bin/cargo-wrapper && \
     ln -s /root/.cargo/bin/cargo-wrapper /root/.cargo/bin/cargo
 
-ENTRYPOINT echo hello && sleep infinity
+ENTRYPOINT ["sleep", "infinity"]

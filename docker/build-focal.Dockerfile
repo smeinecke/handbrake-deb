@@ -20,11 +20,13 @@ RUN set -e \
     && rm -rf /tmp/* /var/tmp/* /var/log/*
 
 # HandBrake 1.11.2+ requires autoconf 2.71; focal only has 2.69
+ARG AUTOCONF_SHA256=431075ad0bf529ef13cb41e9042c542381103e80015686222b8a9d4abef42a1c
 RUN set -e \
     && apt-get update \
     && apt-get -y install wget ca-certificates \
     && cd /tmp \
     && wget https://ftp.gnu.org/gnu/autoconf/autoconf-2.71.tar.gz \
+    && echo "${AUTOCONF_SHA256}  autoconf-2.71.tar.gz" | sha256sum -c - \
     && tar -xzf autoconf-2.71.tar.gz \
     && cd autoconf-2.71 \
     && ./configure --prefix=/usr \
@@ -35,21 +37,32 @@ RUN set -e \
     && rm -rf /var/lib/apt/lists/* \
     && rm -rf /tmp/* /var/tmp/* /var/log/*
 
+ARG CMAKE_SHA256=3e15dadfec8d54eda39c2f266fc1e571c1b88bf32f9d221c8a039b07234206fa
 RUN set -e \
     && apt-get update \
     && apt-get -y install wget ca-certificates \
     && mkdir -p /deps \
-    && wget --no-check-certificate -O /cmake-3.16.3-Linux-x86_64.tar.gz https://github.com/HandBrake/HandBrake-toolchains/releases/download/1.0/cmake-3.16.3-Linux-x86_64.tar.gz \
-    && tar -C /deps -xvf /cmake-3.16.3-Linux-x86_64.tar.gz
+    && wget -O /cmake-3.16.3-Linux-x86_64.tar.gz https://github.com/HandBrake/HandBrake-toolchains/releases/download/1.0/cmake-3.16.3-Linux-x86_64.tar.gz \
+    && echo "${CMAKE_SHA256}  /cmake-3.16.3-Linux-x86_64.tar.gz" | sha256sum -c - \
+    && tar -C /deps -xvf /cmake-3.16.3-Linux-x86_64.tar.gz \
+    && rm -f /cmake-3.16.3-Linux-x86_64.tar.gz
 
 # gtk stuff removed (gtk4 not supported in focal)
 
 # Get Rust
-RUN curl https://sh.rustup.rs -sSf | bash -s -- -y
+# Get Rust via pinned, checksum-verified rustup installer
+ARG RUSTUP_VERSION=1.29.1
+ARG RUSTUP_SHA256=dda7234360b7f578ca8b0ddcb80145646fa61a67c1720a5abc7051b35c9fcb71
+RUN curl -fsSL -o /tmp/rustup-init "https://static.rust-lang.org/rustup/archive/${RUSTUP_VERSION}/x86_64-unknown-linux-gnu/rustup-init" \
+    && echo "${RUSTUP_SHA256}  /tmp/rustup-init" | sha256sum -c - \
+    && chmod +x /tmp/rustup-init \
+    && /tmp/rustup-init -y \
+    && rm -f /tmp/rustup-init
 ENV PATH="/root/.cargo/bin:${PATH}"
 
 # set default
-RUN cargo install cargo-c && rustup default stable
+# Install pinned cargo-c (rustup default toolchain is already stable)
+RUN cargo install cargo-c --locked --version '=0.10.28+cargo-0.101.0'
 
 ADD bin/cargo-wrapper /root/.cargo/bin/cargo-wrapper
 RUN mkdir -p /root/.cargo/bin/orig && \
@@ -58,4 +71,4 @@ RUN mkdir -p /root/.cargo/bin/orig && \
     ln -s /root/.cargo/bin/cargo-wrapper /root/.cargo/bin/cargo
 
 
-ENTRYPOINT echo hello && sleep infinity
+ENTRYPOINT ["sleep", "infinity"]
