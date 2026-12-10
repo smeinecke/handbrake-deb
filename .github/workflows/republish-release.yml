@@ -5,6 +5,9 @@
 # Already-imported packages are skipped, so re-running is safe. To replace
 # package contents for a version that is already published, remove it from
 # the gh-pages branch manually first.
+#
+# Set dry_run=true to validate the download and import without publishing:
+# the repository is built locally and uploaded as a workflow artifact.
 
 name: republish release to APT repo
 on:
@@ -14,6 +17,10 @@ on:
         description: "HandBrake Version Tag"
         default: "1.11.2"
         required: true
+      dry_run:
+        description: "Validate only, do not publish to the APT repo"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -74,7 +81,43 @@ jobs:
             exit 1
           fi
           echo "downloaded ${count} packages"
+      # Dry run: build the repository into a local directory instead of
+      # pushing it. This validates that the downloaded packages parse and
+      # import cleanly. The result is uploaded as a workflow artifact for
+      # inspection. Note that local mode always builds the repository from
+      # scratch, so it does not validate integration with the already
+      # published repository state.
+      - name: Validate APT repo import (dry run)
+        if: inputs.dry_run == true
+        uses: smeinecke/apt-repo-action@v2.3.0
+        with:
+          github_token: ${{ secrets.GH_PAT }}
+          repo_supported_arch: amd64
+          repo_supported_version: |
+            trixie
+            bookworm
+            bullseye
+            focal
+            jammy
+            noble
+            resolute
+          file: |
+            debs/*.deb
+          version_by_filename: true
+          skip_duplicates: true
+          private_key: ${{ secrets.APT_SIGNING_KEY }}
+          key_passphrase: ""
+          output_dir: repo-out
+          debug: 1
+      - name: Upload dry run repository
+        if: inputs.dry_run == true
+        uses: actions/upload-artifact@v7
+        with:
+          name: apt-repo-dry-run
+          path: repo-out
+          retention-days: 7
       - name: Github pages APT repo
+        if: inputs.dry_run != true
         uses: smeinecke/apt-repo-action@v2.3.0
         with:
           github_token: ${{ secrets.GH_PAT }}
