@@ -15,7 +15,8 @@ RUN set -e \
         libtheora-dev libtool libtool-bin libturbojpeg0-dev libvorbis-dev libx264-dev libxml2-dev libvpx-dev m4 make ninja-build patch pkg-config \
         python3 python-is-python3 tar zlib1g-dev libmp3lame-dev libnuma-dev libopus-dev libspeex-dev libvpx-dev libva-dev libdrm-dev libxml2-dev \
         libjansson-dev git debhelper-compat yasm distcc ccache wget libmfx-dev clang curl libssl-dev libcurl4-openssl-dev python3-pip \
-    && python3 -m pip install --no-cache-dir --upgrade meson \
+    && printf '%s\n' 'meson==1.11.2 --hash=sha256:7e4f6e83fec83e3eaac928e058b073c7557b282c35b6a2024cea143a39926a39' > /tmp/meson-requirements.txt \
+    && python3 -m pip install --no-cache-dir --require-hashes -r /tmp/meson-requirements.txt \
     && rm -rf /var/lib/apt/lists/* \
     && rm -rf /tmp/* /var/tmp/* /var/log/*
 
@@ -71,22 +72,18 @@ RUN set -e \
 # Get Rust via pinned, checksum-verified rustup installer
 ARG RUSTUP_VERSION=1.29.1
 ARG RUSTUP_SHA256=dda7234360b7f578ca8b0ddcb80145646fa61a67c1720a5abc7051b35c9fcb71
+# Pin the toolchain so image rebuilds are reproducible. Bump it together
+# with cargo-c below when a newer rustc is required.
+ARG RUST_TOOLCHAIN=1.100.1
 RUN curl -fsSL -o /tmp/rustup-init "https://static.rust-lang.org/rustup/archive/${RUSTUP_VERSION}/x86_64-unknown-linux-gnu/rustup-init" \
     && echo "${RUSTUP_SHA256}  /tmp/rustup-init" | sha256sum -c - \
     && chmod +x /tmp/rustup-init \
-    && /tmp/rustup-init -y \
+    && /tmp/rustup-init -y --default-toolchain "${RUST_TOOLCHAIN}" \
     && rm -f /tmp/rustup-init
-ENV PATH="/root/.cargo/bin:${PATH}"
+ENV PATH="/root/.cargo/bin:${PATH}" \
+    RUSTUP_TOOLCHAIN="${RUST_TOOLCHAIN}"
 
-# set default
-# Install pinned cargo-c (rustup default toolchain is already stable)
+# Install pinned cargo-c
 RUN cargo install cargo-c --locked --version '=0.10.28+cargo-0.101.0'
-
-ADD bin/cargo-wrapper /root/.cargo/bin/cargo-wrapper
-RUN mkdir -p /root/.cargo/bin/orig && \
-    mv /root/.cargo/bin/cargo /root/.cargo/bin/orig/cargo && \
-    chmod +x /root/.cargo/bin/cargo-wrapper && \
-    ln -s /root/.cargo/bin/cargo-wrapper /root/.cargo/bin/cargo
-
 
 ENTRYPOINT ["sleep", "infinity"]

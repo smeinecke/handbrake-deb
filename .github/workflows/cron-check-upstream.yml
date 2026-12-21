@@ -19,17 +19,20 @@ jobs:
     - uses: actions/checkout@v7
       with:
         token: ${{ secrets.GH_PAT }}
+        persist-credentials: false
     - id: check
       run: ./scripts/check_latest_version.sh 'HandBrake/HandBrake' "${{ github.repository }}"
       shell: bash
       env:
         GH_TOKEN: ${{ secrets.GH_PAT }}
-    - name: Commit report
+    - name: Trigger release build
       if: steps.check.outputs.vercomp == 'newer'
+      env:
+        GH_TOKEN: ${{ secrets.GH_PAT }}
+        TRIGGER_TAG: ${{ steps.check.outputs.remote_current_release }}
       run: |
-        git config --global user.name 'Github Builder'
-        git config --global user.email 'handbrake@users.noreply.github.com'
-        git remote set-url origin "https://x-access-token:${{ secrets.GH_PAT }}@github.com/$GITHUB_REPOSITORY"
-        git tag -m 'New upstream release ${{ steps.check.outputs.remote_current_release }}' "${{ steps.check.outputs.remote_current_release }}"
-        git push origin "${{ steps.check.outputs.remote_current_release }}"
-
+        gh workflow run build-full.yml \
+          --repo "${GITHUB_REPOSITORY}" \
+          --ref main \
+          -f "hb_tag=${TRIGGER_TAG}"
+        echo "Triggered build full release for ${TRIGGER_TAG}"

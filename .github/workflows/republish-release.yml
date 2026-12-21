@@ -15,7 +15,6 @@ on:
     inputs:
       hb_tag:
         description: "HandBrake Version Tag"
-        default: "1.11.2"
         required: true
       dry_run:
         description: "Validate only, do not publish to the APT repo"
@@ -37,50 +36,80 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - name: Normalize HandBrake tag
         id: vars
+        env:
+          INPUT_HB_TAG: ${{ github.event.inputs.hb_tag }}
         run: |
-          tag="${{ github.event.inputs.hb_tag }}"
-          tag="${tag#v}"
-          tag="${tag#V}"
+          set -euo pipefail
+          tag="${INPUT_HB_TAG}"
           tag="${tag#Release/}"
           tag="${tag#release/}"
-          echo "hb_tag=${tag}" >> "$GITHUB_OUTPUT"
+          tag="${tag#v}"
+          tag="${tag#V}"
+          if [ -z "${tag}" ]; then
+            echo "::error::empty HandBrake tag"
+            exit 1
+          fi
+          echo "hb_tag=${tag}" >> "${GITHUB_OUTPUT}"
           echo "Normalized HandBrake tag: ${tag}"
-      # GitHub rewrites '~' to '.' in release asset filenames, so the
-      # download URLs use dots. Save the files with the original tilde
-      # names because the apt repo action parses the target distribution
-      # from the version part of the .deb filename.
+      # GitHub rewrites '~' to '.' in release asset filenames. Download the
+      # actual release inventory instead of guessing URLs so network errors
+      # and server errors fail the workflow instead of looking like missing
+      # optional packages. Restore the tilde before the flavor because the
+      # apt repo action parses the target distribution from the filename.
       - name: Download release assets
         env:
           HB_TAG: ${{ steps.vars.outputs.hb_tag }}
           REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
         run: |
-          set -e
+          set -euo pipefail
           mkdir -p debs
+          gh release download "${HB_TAG}" \
+            --repo "${REPO}" \
+            --dir debs \
+            --pattern '*.deb' \
+            --clobber
           cd debs
+          shopt -s nullglob
           count=0
-          for flavor in trixie bookworm bullseye noble resolute jammy focal; do
-            for pkg in handbrake handbrake-cli; do
-              url="https://github.com/${REPO}/releases/download/${HB_TAG}/${pkg}_${HB_TAG}.${flavor}_amd64.deb"
-              out="${pkg}_${HB_TAG}~${flavor}_amd64.deb"
-              if wget -q -O "$out" "$url"; then
-                echo "downloaded $out"
+          skipped=0
+          mkdir -p skipped
+          for file in *.deb; do
+            matched=
+            for flavor in trixie bookworm bullseye noble resolute jammy focal; do
+              suffix=".${flavor}_amd64.deb"
+              if [[ "${file}" == *"${suffix}" ]]; then
+                base="${file%"${suffix}"}"
+                out="${base}~${flavor}_amd64.deb"
+                mv -- "${file}" "${out}"
+                echo "downloaded ${out}"
                 count=$((count + 1))
-              else
-                # Missing assets are expected: bullseye/focal have no GUI
-                # package and older releases predate some flavors.
-                rm -f "$out"
-                echo "::warning::asset not found, skipping: ${pkg} ${flavor}"
+                matched=1
+                break
               fi
             done
+            if [ -z "${matched}" ]; then
+              mv -- "${file}" skipped/
+              skipped=$((skipped + 1))
+              echo "::warning::unsupported or unrecognized release asset, skipping: ${file}"
+            fi
           done
-          ls -l
-          if [ "$count" -eq 0 ]; then
-            echo "::error::no release assets found for tag ${HB_TAG}"
+          for file in *.deb; do
+            if ! dpkg-deb --info "${file}" >/dev/null; then
+              echo "::error::downloaded asset is not a valid Debian package: ${file}"
+              exit 1
+            fi
+          done
+          if [ "${count}" -eq 0 ]; then
+            echo "::error::no usable release assets found for tag ${HB_TAG}"
             exit 1
           fi
-          echo "downloaded ${count} packages"
+          echo "downloaded ${count} packages, skipped ${skipped} unsupported assets"
       # Dry run: build the repository into a local directory instead of
       # pushing it. This validates that the downloaded packages parse and
       # import cleanly. The result is uploaded as a workflow artifact for

@@ -1,10 +1,7 @@
 Source: handbrake
 Section: graphics
 Priority: optional
-Maintainer: Debian Multimedia Maintainers <debian-multimedia@lists.debian.org>
-Uploaders:
- Reinhard Tartler <siretart@tauware.de>,
- Sebastian Ramacher <sramacher@debian.org>
+Maintainer: Stefan Meinecke <meinecke@greensec.de>
 Homepage: https://handbrake.fr/
 Vcs-Git: https://github.com/HandBrake/HandBrake.git
 Vcs-Browser: https://github.com/HandBrake/HandBrake

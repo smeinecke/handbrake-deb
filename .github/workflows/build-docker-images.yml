@@ -2,11 +2,21 @@ name: build all docker images
 
 on:
   workflow_dispatch:
-
+  # Rebuild and publish the images automatically whenever their inputs
+  # change, so package builds never silently keep using stale tooling.
+  push:
+    branches:
+      - main
+    paths:
+      - 'docker/**'
 
 permissions:
   contents: read
   packages: write
+
+concurrency:
+  group: docker-image-publish
+  cancel-in-progress: false
 
 env:
   REGISTRY: ghcr.io

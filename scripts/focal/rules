@@ -21,7 +21,6 @@ confflags += --disable-nvenc \
 endif
 
 %:
-	bash -c "export"
 	dh $@ --builddirectory=build
 
 override_dh_auto_configure:

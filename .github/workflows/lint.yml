@@ -21,8 +21,7 @@ jobs:
             scripts/build.sh \
             scripts/check_latest_version.sh \
             build_in_container.sh \
-            add-repository.sh \
-            docker/bin/cargo-wrapper
+            add-repository.sh
 
   actionlint:
     runs-on: ubuntu-latest

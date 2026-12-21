@@ -43,8 +43,9 @@ docker exec \
   -i ${TTY_FLAG} "$DOCKER_CONTAINER_NAME" \
   /scripts/build.sh
 
-# docker cp does not expand container-side globs, so list and copy each .deb.
-rm -f ./*.deb
+# docker cp does not expand container-side globs, so list and copy each
+# .deb. Copying overwrites same-named files; unrelated packages in this
+# directory are left untouched.
 for pkg in $(docker exec "$DOCKER_CONTAINER_NAME" sh -c 'ls /*.deb 2>/dev/null'); do
   docker cp "$DOCKER_CONTAINER_NAME:${pkg}" .
 done

@@ -23,7 +23,6 @@ confflags += --disable-nvenc \
 endif
 
 %:
-	bash -c "export"
 	dh $@ --builddirectory=$(DEB_BUILD_GNU_TYPE)
 
 override_dh_auto_configure:

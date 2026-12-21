@@ -3,7 +3,6 @@
 name: build package
 on:
   workflow_dispatch:
-    # Inputs the workflow accepts.
     inputs:
       flavor:
         type: choice
@@ -19,14 +18,17 @@ on:
         required: true
       hb_tag:
         description: 'HandBrake Version Tag'
-        default: '1.11.2'
         required: true
+      deb_revision:
+        description: 'Package rebuild revision'
+        required: true
+        default: '1'
       release:
         type: boolean
         description: "publish to repository"
 
 permissions:
-  contents: write
+  contents: read
   packages: read
 
 jobs:
@@ -34,26 +36,45 @@ jobs:
     name: Build
     runs-on: ubuntu-22.04
     timeout-minutes: 240
+    permissions:
+      contents: read
+      packages: read
     outputs:
       hb_tag: ${{ steps.vars.outputs.hb_tag }}
     container:
       image: "ghcr.io/${{ github.repository_owner }}/handbrake-custom-build:${{ github.event.inputs.flavor }}"
-      options: --privileged --device /dev/fuse
       credentials:
         username: ${{ github.actor }}
         password: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - name: Normalize HandBrake tag
         id: vars
+        env:
+          INPUT_HB_TAG: ${{ github.event.inputs.hb_tag }}
+          INPUT_DEB_REVISION: ${{ github.event.inputs.deb_revision }}
         run: |
-          tag="${{ github.event.inputs.hb_tag }}"
-          tag="${tag#v}"
-          tag="${tag#V}"
+          set -euo pipefail
+          tag="${INPUT_HB_TAG}"
+          revision="${INPUT_DEB_REVISION}"
           tag="${tag#Release/}"
           tag="${tag#release/}"
-          echo "hb_tag=${tag}" >> "$GITHUB_OUTPUT"
+          tag="${tag#v}"
+          tag="${tag#V}"
+          if [ -z "${tag}" ]; then
+            echo "::error::empty HandBrake tag"
+            exit 1
+          fi
+          case "${revision}" in
+            ''|*[!0-9]*)
+              echo "::error::deb revision must be a positive integer: ${revision}"
+              exit 1
+              ;;
+          esac
+          echo "hb_tag=${tag}" >> "${GITHUB_OUTPUT}"
           echo "Normalized HandBrake tag: ${tag}"
       - name: Restore build cache
         uses: actions/cache/restore@v6
@@ -69,6 +90,7 @@ jobs:
         env:
           DEB_FLAVOR: "${{ github.event.inputs.flavor }}"
           HB_TAG: "${{ steps.vars.outputs.hb_tag }}"
+          DEB_REVISION: "${{ github.event.inputs.deb_revision }}"
       # Cache entries are immutable; on an exact hit there is nothing to
       # update and saving again would only fail to reserve the key.
       - name: Save build cache
@@ -102,6 +124,8 @@ jobs:
     if: github.event.inputs.release == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    permissions:
+      contents: write
     concurrency:
       group: apt-repo-publish
       cancel-in-progress: false
@@ -110,14 +134,16 @@ jobs:
         uses: actions/download-artifact@v8
         with:
           name: packages
-      # This workflow is dispatch-only, so github.ref is never a tag. The
-      # publish job as a whole is already gated on the release input, so
-      # assets are always uploaded to the release of the input tag here.
+      # The release assets are always uploaded to the release of the input tag
+      # when publishing was requested. If the tag does not exist yet, it is
+      # created at the commit that supplied this fixed packaging workflow.
       - name: Release
         uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ needs.build.outputs.hb_tag }}
+          target_commitish: ${{ github.sha }}
           files: ./*.deb
+          fail_on_unmatched_files: true
       - name: Github pages APT repo
         uses: smeinecke/apt-repo-action@v2.3.0
         with:

@@ -1,5 +1,6 @@
 #!/bin/bash
 set -e
+set -o pipefail
 set -x
 
 # Normalize a tag-ish string: strip leading 'v', 'V', or 'Release/'.
@@ -22,6 +23,19 @@ if [[ -z "${DEB_FLAVOR}" ]]; then
     echo "Parameter DEB_FLAVOR missing!"
     exit 1;
 fi
+
+DEB_REVISION="${DEB_REVISION:-1}"
+case "${DEB_REVISION}" in
+    ''|*[!0-9]*)
+        echo "DEB_REVISION must be a positive integer: ${DEB_REVISION}"
+        exit 1
+        ;;
+esac
+if [ "$((10#${DEB_REVISION}))" -lt 1 ]; then
+    echo "DEB_REVISION must be a positive integer: ${DEB_REVISION}"
+    exit 1
+fi
+PKG_VERSION="${HB_TAG}-${DEB_REVISION}~${DEB_FLAVOR}"
 
 SCRIPT=$(readlink -f "$0")
 SCRIPTDIR=$(dirname "${SCRIPT}")
@@ -65,43 +79,21 @@ chmod  +x configure
 # shellcheck disable=SC1091
 source "/root/.cargo/env"
 
-# configure default stable.
-rustup default stable
+# Use the toolchain supplied by the build image. Install the floating stable
+# toolchain only as a fallback when running outside the prepared images.
+if ! rustup which cargo >/dev/null 2>&1; then
+  rustup default stable
+fi
 
-# Prefer toolchain cargo over any wrapper scripts in /root/.cargo/bin
+# Prefer the real toolchain cargo binary in PATH resolution
 RUST_TOOLCHAIN_BIN_DIR="$(dirname "$(rustup which cargo)")"
 export PATH="${RUST_TOOLCHAIN_BIN_DIR}:${PATH}"
-
-# if [ "${DEB_FLAVOR}" == "jammy" ]; then
-#   echo "* Workaround as build via normal dpkg-buildpackage does not work on jammy"
-#   echo "* Build manually and use equivs to generate deb package"
-#   ./configure \
-#     --prefix=/usr \
-#     --build=build/ \
-#     --debug=std \
-#     --enable-vce \
-#     --enable-fdk-aac \
-#     --enable-x265 \
-#     --enable-qsv --enable-nvenc --enable-nvdec --enable-numa \
-#     --launch-jobs=0 --launch
-#   sed -i "s,_VERSION_,${HB_TAG}~${DEB_FLAVOR},g" ${SCRIPTDIR}/${DEB_FLAVOR}/equivs-debian
-#   sed -i "s,_VERSION_,${HB_TAG}~${DEB_FLAVOR},g" ${SCRIPTDIR}/${DEB_FLAVOR}/equivs-debian-cli
-#   # workaround to force Xz compression
-#   echo -e 'override_dh_builddeb:' >>/usr/share/equivs/template/debian/rules
-#   echo -e '\tdh_builddeb -- -Zxz' >>/usr/share/equivs/template/debian/rules
-#   equivs-build -f --arch amd64 ${SCRIPTDIR}/${DEB_FLAVOR}/equivs-debian
-#   equivs-build -f --arch amd64 ${SCRIPTDIR}/${DEB_FLAVOR}/equivs-debian-cli
-#   mv -v *.deb ../
-#   mv -v *.changes ../
-#   mv -v *.buildinfo ../
-#   exit 0;
-# fi
 
 # create original source tar file - just for dpkg-buildpackage compatibility
 git archive "HEAD" | bzip2 > "../handbrake_${HB_TAG}.orig.tar.bz2"
 cp -vr "${SCRIPTDIR}/${DEB_FLAVOR}" debian
 (
-  echo "handbrake (${HB_TAG}~${DEB_FLAVOR}) unstable; urgency=high"
+  echo "handbrake (${PKG_VERSION}) unstable; urgency=high"
   echo ""
   echo "  * upstream release"
   echo ""
@@ -110,6 +102,6 @@ cp -vr "${SCRIPTDIR}/${DEB_FLAVOR}" debian
 ) > debian/changelog
 
 
-DEB_BUILD_OPTIONS="noautodbgsym nostrip nocheck nodocs" dpkg-buildpackage -j"$(nproc)" -d -us -b -rfakeroot
+DEB_BUILD_OPTIONS="noautodbgsym nocheck nodocs" dpkg-buildpackage -j"$(nproc)" -d -us -b -rfakeroot
 cd ..
 rm -vf ./*dbgsym*.deb

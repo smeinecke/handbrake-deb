@@ -39,8 +39,24 @@ KEYRING=/usr/share/keyrings/smeinecke.github.io-handbrake-deb.key
 SOURCE_NAME=smeinecke-handbrake-deb
 
 ${SUDO} apt-get update
-${SUDO} apt-get -y install ca-certificates wget
-${SUDO} wget -O "${KEYRING}" https://smeinecke.github.io/handbrake-deb/public.key
+${SUDO} apt-get -y install ca-certificates wget gnupg
+
+# Download to a user-owned temporary file and validate it as OpenPGP key
+# material before touching the live keyring.
+TMPKEY=$(mktemp)
+trap 'rm -f "${TMPKEY}"' EXIT
+wget -O "${TMPKEY}" https://smeinecke.github.io/handbrake-deb/public.key
+
+if ! gpg --show-keys --with-fingerprint "${TMPKEY}" >/dev/null 2>&1; then
+    echo "Downloaded repository key is not valid OpenPGP key material; aborting."
+    exit 1
+fi
+
+# Install atomically: write a sibling file first, then rename over the live
+# keyring, so an interrupted write cannot corrupt an existing installation.
+${SUDO} tee "${KEYRING}.new" >/dev/null < "${TMPKEY}"
+${SUDO} chmod 0644 "${KEYRING}.new"
+${SUDO} mv "${KEYRING}.new" "${KEYRING}"
 
 if [ -f "/etc/apt/sources.list.d/${DISTRO_ID}.sources" ]; then
     ${SUDO} rm -f "/etc/apt/sources.list.d/${SOURCE_NAME}.list"

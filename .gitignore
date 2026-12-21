@@ -1,1 +1,11 @@
 .secret
+
+# local build artifacts
+*.deb
+*.buildinfo
+*.changes
+cache/
+HandBrake/
+
+# downloaded CI run logs
+.gh-run-logs/

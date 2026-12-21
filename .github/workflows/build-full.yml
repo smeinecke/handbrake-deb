@@ -1,67 +1,104 @@
 name: build full release
 on:
   workflow_dispatch:
-    # Inputs the workflow accepts.
     inputs:
       hb_tag:
         description: 'Version Tag'
-        default: '1.11.2'
         required: true
+      deb_revision:
+        description: 'Package rebuild revision'
+        required: true
+        default: '1'
   push:
     tags:
       - '*'
 
 permissions:
-  contents: write
+  contents: read
   packages: read
 
+concurrency:
+  group: build-full-release
+  cancel-in-progress: false
+
 jobs:
+  vars:
+    name: Normalize release inputs
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      hb_tag: ${{ steps.vars.outputs.hb_tag }}
+      deb_revision: ${{ steps.vars.outputs.deb_revision }}
+    steps:
+      - name: Normalize inputs
+        id: vars
+        env:
+          INPUT_HB_TAG: ${{ github.event.inputs.hb_tag }}
+          INPUT_DEB_REVISION: ${{ github.event.inputs.deb_revision }}
+        run: |
+          set -euo pipefail
+          if [ -n "${INPUT_HB_TAG}" ]; then
+            tag="${INPUT_HB_TAG}"
+            revision="${INPUT_DEB_REVISION}"
+          else
+            tag="${GITHUB_REF_NAME}"
+            revision="1"
+          fi
+          tag="${tag#Release/}"
+          tag="${tag#release/}"
+          tag="${tag#v}"
+          tag="${tag#V}"
+          if [ -z "${tag}" ]; then
+            echo "::error::empty HandBrake tag"
+            exit 1
+          fi
+          case "${revision}" in
+            ''|*[!0-9]*)
+              echo "::error::deb revision must be a positive integer: ${revision}"
+              exit 1
+              ;;
+          esac
+          echo "hb_tag=${tag}" >> "${GITHUB_OUTPUT}"
+          echo "deb_revision=${revision}" >> "${GITHUB_OUTPUT}"
+          echo "Normalized HandBrake tag: ${tag}, package revision: ${revision}"
+
   build:
     name: Build packages
+    needs: vars
     runs-on: ubuntu-latest
     timeout-minutes: 240
+    permissions:
+      contents: read
+      packages: read
     strategy:
       fail-fast: false
       matrix:
         os-version: ["trixie", "bookworm", "bullseye", "noble", "resolute", "jammy", "focal"]
     container:
       image: "ghcr.io/${{ github.repository_owner }}/handbrake-custom-build:${{ matrix.os-version }}"
-      options: --privileged --device /dev/fuse
       credentials:
         username: ${{ github.actor }}
         password: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
-      - name: Set HandBrake tag
-        id: vars
-        run: |
-          if [ -n "${{ github.event.inputs.hb_tag }}" ]; then
-            tag="${{ github.event.inputs.hb_tag }}"
-          else
-            tag="${GITHUB_REF#refs/*/}"
-          fi
-          tag="${tag#v}"
-          tag="${tag#V}"
-          tag="${tag#Release/}"
-          tag="${tag#release/}"
-          echo "hb_tag=${tag}" >> "$GITHUB_OUTPUT"
-          echo "HB_TAG=${tag}" >> "$GITHUB_ENV"
-          echo "Normalized HandBrake tag: ${tag}"
+        with:
+          persist-credentials: false
       - name: Restore build cache
         uses: actions/cache/restore@v6
         id: cache-build
         with:
           path: |
             cache
-          key: "${{ matrix.os-version }}-build-cache-${{ steps.vars.outputs.hb_tag }}"
+          key: "${{ matrix.os-version }}-build-cache-${{ needs.vars.outputs.hb_tag }}"
           restore-keys: |
             "${{ matrix.os-version }}-build-cache-"
       - name: Run build script
         run: ./scripts/build.sh
         env:
           DEB_FLAVOR: "${{ matrix.os-version }}"
-          HB_TAG: "${{ steps.vars.outputs.hb_tag }}"
+          HB_TAG: "${{ needs.vars.outputs.hb_tag }}"
+          DEB_REVISION: "${{ needs.vars.outputs.deb_revision }}"
       # Cache entries are immutable; on an exact hit there is nothing to
       # update and saving again would only fail to reserve the key.
       - name: Save build cache
@@ -70,7 +107,7 @@ jobs:
         with:
           path: |
             cache
-          key: "${{ matrix.os-version }}-build-cache-${{ steps.vars.outputs.hb_tag }}"
+          key: "${{ matrix.os-version }}-build-cache-${{ needs.vars.outputs.hb_tag }}"
       - name: Smoke test packages
         run: |
           set -e
@@ -84,7 +121,7 @@ jobs:
       - name: Upload deb files
         uses: actions/upload-artifact@v7
         with:
-          name: "packages-${{ steps.vars.outputs.hb_tag }}-${{ matrix.os-version }}"
+          name: "packages-${{ needs.vars.outputs.hb_tag }}-${{ matrix.os-version }}"
           path: ./*.deb
 
   merge-artefacts:
@@ -98,29 +135,35 @@ jobs:
 
   add_release:
     name: Add package to release
-    needs: merge-artefacts
+    needs: [vars, merge-artefacts]
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    permissions:
+      contents: write
     steps:
       - uses: actions/download-artifact@v8
         with:
           name: merged-artifacts
       - name: Release
         uses: softprops/action-gh-release@v3
-        if: startsWith(github.ref, 'refs/tags/')
         with:
+          tag_name: ${{ needs.vars.outputs.hb_tag }}
+          target_commitish: ${{ github.sha }}
           files: ./*.deb
+          fail_on_unmatched_files: true
 
   add_repo:
     name: Add packages to public debian repository
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    permissions:
+      contents: write
     # The apt-repo-action pushes to the shared gh-pages branch, so all
     # publishing jobs across the release workflows must serialize.
     concurrency:
       group: apt-repo-publish
       cancel-in-progress: false
-    needs: merge-artefacts
+    needs: add_release
     steps:
       - uses: actions/download-artifact@v8
         with:
