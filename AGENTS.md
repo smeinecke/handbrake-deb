@@ -70,3 +70,9 @@ The repository is reprepro-managed on the gh-pages branch. There is a stale
 `mantic` distribution entry in the reprepro config (leftover, not a supported
 flavor); the publish action works around it with `--ignore=undefinedtarget`.
 Removing it requires manual gh-pages surgery with the signing key.
+
+Nothing syncs regular files from main to gh-pages automatically. In particular
+`add-repository.sh` (the file users download per the README one-liner) and
+`public.key` live on both branches and must be updated on gh-pages manually
+when they change on main. The gh-pages copies of `scripts/`, `docker/` and
+`.github/` are stale leftovers and serve no purpose.

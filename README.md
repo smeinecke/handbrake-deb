@@ -1,8 +1,13 @@
 # handbrake-deb
 Custom HandBrake build container and Debian/Ubuntu APT repository.
 
-This build includes support for **fdk-aac**, **numa**, **Intel QSV**, and **NVIDIA NVENC/NVDEC**.
+This build includes support for **fdk-aac**, **numa**, **Intel QSV**, **NVIDIA NVENC/NVDEC**, **AMD VCE**, and **VAAPI** hardware encoding/decoding.
 Note: the normal/stock HandBrake build typically does not include **fdk-aac**, **numa** or **Intel QSV** enabled out of the box.
+
+VAAPI works with the open Mesa drivers on Intel and AMD GPUs. On distributions
+shipping Mesa older than 25 (libva < 2.22, e.g. Debian 12/bookworm and older)
+VAAPI-encoded output can only be written to MP4, not MKV - this is an upstream
+Mesa limitation and only affects the VAAPI encoders.
 
 ## Supported distributions
 - **APT repository / build flavors**
