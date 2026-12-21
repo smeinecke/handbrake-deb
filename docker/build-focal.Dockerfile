@@ -12,7 +12,7 @@ RUN set -e \
     && apt-get update \
     && apt-get -y install appstream autoconf automake autopoint build-essential cmake git libass-dev libbz2-dev libfontconfig1-dev libfreetype6-dev \
         libfribidi-dev libharfbuzz-dev libjansson-dev liblzma-dev libmp3lame-dev libnuma-dev libogg-dev libopus-dev libsamplerate-dev libspeex-dev \
-        libtheora-dev libtool libtool-bin libturbojpeg0-dev libvorbis-dev libx264-dev libxml2-dev libvpx-dev m4 make nasm ninja-build patch pkg-config \
+        libtheora-dev libtool libtool-bin libturbojpeg0-dev libvorbis-dev libx264-dev libxml2-dev libvpx-dev m4 make ninja-build patch pkg-config \
         python3 python-is-python3 tar zlib1g-dev libmp3lame-dev libnuma-dev libopus-dev libspeex-dev libvpx-dev libva-dev libdrm-dev libxml2-dev \
         libjansson-dev git debhelper-compat yasm distcc ccache wget libmfx-dev clang curl libssl-dev libcurl4-openssl-dev python3-pip \
     && python3 -m pip install --no-cache-dir --upgrade meson \
@@ -34,6 +34,24 @@ RUN set -e \
     && make install \
     && cd / \
     && rm -rf /tmp/autoconf-2.71* \
+    && rm -rf /var/lib/apt/lists/* \
+    && rm -rf /tmp/* /var/tmp/* /var/log/*
+
+ARG NASM_VERSION=2.16.03
+ARG NASM_SHA256=1412a1c760bbd05db026b6c0d1657affd6631cd0a63cddb6f73cc6d4aa616148
+RUN set -e \
+    && apt-get update \
+    && apt-get -y install wget ca-certificates xz-utils \
+    && cd /tmp \
+    && wget "https://www.nasm.us/pub/nasm/releasebuilds/${NASM_VERSION}/nasm-${NASM_VERSION}.tar.xz" \
+    && echo "${NASM_SHA256}  nasm-${NASM_VERSION}.tar.xz" | sha256sum -c - \
+    && tar -xf "nasm-${NASM_VERSION}.tar.xz" \
+    && cd "nasm-${NASM_VERSION}" \
+    && ./configure --prefix=/usr/local \
+    && make -j$(nproc) \
+    && make install \
+    && cd / \
+    && rm -rf "/tmp/nasm-${NASM_VERSION}"* \
     && rm -rf /var/lib/apt/lists/* \
     && rm -rf /tmp/* /var/tmp/* /var/log/*
 
