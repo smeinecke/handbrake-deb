@@ -44,3 +44,7 @@ override_dh_auto_configure:
 
 override_dh_installchangelogs:
 	dh_installchangelogs NEWS.markdown
+
+# dwz cannot read the DWARF5 debug info emitted by the bundled rustc;
+# binaries are stripped and no debug symbol packages are produced anyway
+override_dh_dwz:
