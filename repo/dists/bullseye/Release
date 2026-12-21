@@ -1,17 +1,17 @@
 Codename: bullseye
-Date: Thu, 10 Dec 2026 02:14:09 UTC
+Date: Mon, 21 Dec 2026 11:33:00 UTC
 Architectures: amd64
 Components: main
 Description: smeinecke/handbrake-deb
 MD5Sum:
- 19087e551d05835299c70016d7197fbc 2346 main/binary-amd64/Packages
- fa9cfaa1f21dc70f2fa092aa0bc80c37 1018 main/binary-amd64/Packages.gz
+ 0b99c12e350884fda03325a8f70198dd 1401 main/binary-amd64/Packages
+ 98d472f78a63166185f4c20b6b25cfd5 831 main/binary-amd64/Packages.gz
  bc4a684e2508824daad740ab66c5eaa6 73 main/binary-amd64/Release
 SHA1:
- 5a617c2a615fa12cbeec0bf216c18633faaa552d 2346 main/binary-amd64/Packages
- 21340f1cc68cd20fe5efd1661a5a0db14e5ee14b 1018 main/binary-amd64/Packages.gz
+ 962f5f712d2afadd5c8c7153f290e8b9fbcd0f51 1401 main/binary-amd64/Packages
+ 7194aaad132db4631e62e3fa93222d075e15f89d 831 main/binary-amd64/Packages.gz
  1be3de87c95a26028939c8d762f1f0d9ec5e89ad 73 main/binary-amd64/Release
 SHA256:
- 3b1179028a1ec80bbbe7ab0f2c722cccc50bccf46df4ce5cdca2d30c00dcc314 2346 main/binary-amd64/Packages
- fab6b7f9607185e97c68604de91aa5db8f0a8b2324851727e6375de4f4a684c5 1018 main/binary-amd64/Packages.gz
+ f8736e19cd2872d8aa92e1cab396205c13149292016f9c4931e4a943b789d572 1401 main/binary-amd64/Packages
+ b746e00918ec74ab8ae7a5b857f54904ab24ad5a60daa22f803fdeb5ab351529 831 main/binary-amd64/Packages.gz
  81ef8ceddcd65bc1bbac170b9744ec721f77748866000f31b74fcffa9de4b0f6 73 main/binary-amd64/Release

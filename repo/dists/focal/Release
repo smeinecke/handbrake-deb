@@ -1,17 +1,17 @@
 Codename: focal
-Date: Thu, 10 Dec 2026 02:14:09 UTC
+Date: Mon, 21 Dec 2026 11:33:00 UTC
 Architectures: amd64
 Components: main
 Description: smeinecke/handbrake-deb
 MD5Sum:
- 9388ed6fb84f20959cb5cca58978a889 2291 main/binary-amd64/Packages
- b61f8fc5d4b1615e599bca7b631fcfc7 1003 main/binary-amd64/Packages.gz
+ b53f229390ce3f51db5521fa68f0145f 1352 main/binary-amd64/Packages
+ ddbdfd05d0fcf25ef7dc9db9c70d8538 813 main/binary-amd64/Packages.gz
  bc4a684e2508824daad740ab66c5eaa6 73 main/binary-amd64/Release
 SHA1:
- d0bcfd597669d9e5d28840c3e8f0a54116af5870 2291 main/binary-amd64/Packages
- 12875a488b3e58dc9457c21cd86bbebda4fdc699 1003 main/binary-amd64/Packages.gz
+ 0f6deff904447aab09ef864af8c76de6d9070581 1352 main/binary-amd64/Packages
+ 63c0b1cd4df609b545cee0cba0299270f495db81 813 main/binary-amd64/Packages.gz
  1be3de87c95a26028939c8d762f1f0d9ec5e89ad 73 main/binary-amd64/Release
 SHA256:
- 9c5a2a3d67d4d6bbfb783be85e674d9dc5f1b47f2307fb7af70518cb74375345 2291 main/binary-amd64/Packages
- 0e817a45a7f8aa9c3d3d45b902e5387220968b28d61e66ba8bc8f31e67f34654 1003 main/binary-amd64/Packages.gz
+ 83c7682ef97b1edd701a585ac3c28f39eb5adf2943fae12a3a469f77402ae20e 1352 main/binary-amd64/Packages
+ bb5c36936b61eed1bd7553dc239cf3ca35c4b440f67dec6956833f37830b94be 813 main/binary-amd64/Packages.gz
  81ef8ceddcd65bc1bbac170b9744ec721f77748866000f31b74fcffa9de4b0f6 73 main/binary-amd64/Release

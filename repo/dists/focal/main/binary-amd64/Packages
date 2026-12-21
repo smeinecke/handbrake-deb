@@ -1,25 +1,3 @@
-Package: handbrake
-Version: 1.11.2~focal
-Architecture: amd64
-Maintainer: Debian Multimedia Maintainers <debian-multimedia@lists.debian.org>
-Installed-Size: 74
-Recommends: gstreamer1.0-libav, gstreamer1.0-pulseaudio | gstreamer1.0-alsa, gstreamer1.0-x
-Homepage: https://handbrake.fr/
-Priority: optional
-Section: graphics
-Filename: pool/main/h/handbrake/handbrake_1.11.2~focal_amd64.deb
-Size: 52856
-SHA256: 219dcaee6e8315896dd955a42f37f894dd86363cb0768913e0db85e9c20a6e72
-SHA1: bd5fcbbe1409c37a226c7fee6f4a1086c849d649
-MD5sum: c1bbe13ce292cfeab6ba7c3d7cbf74d1
-Description: versatile DVD ripper and video transcoder (GTK+ GUI)
- HandBrake is a versatile, easy-to-use tool for converting DVDs and other
- videos into H.264, XViD, or Ogg formatted media. It's particularly useful
- for making videos that are compatible with portable video devices such as
- the Apple iPod/iPhone or Sony PSP.
- .
- This package contains the graphical variant, ghb.
-
 Package: handbrake-cli
 Source: handbrake
 Version: 1.11.2~focal
