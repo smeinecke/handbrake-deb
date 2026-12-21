@@ -1,18 +1,18 @@
 Package: handbrake-cli
 Source: handbrake
-Version: 1.11.2~bullseye
+Version: 1.12.0-1~bullseye
 Architecture: amd64
-Maintainer: Debian Multimedia Maintainers <debian-multimedia@lists.debian.org>
-Installed-Size: 284967
-Depends: libass9 (>= 1:0.13.6), libbz2-1.0, libc6 (>= 2.30), libdrm2 (>= 2.4.66), libgcc-s1 (>= 4.2), libjansson4 (>= 2.0.1), liblzma5 (>= 5.1.1alpha+20120614), libmp3lame0 (>= 3.100), libnuma1 (>= 2.0.11), libopus0 (>= 1.1), libspeex1 (>= 1.2~beta3-1), libstdc++6 (>= 5.2), libtheora0 (>= 1.0), libturbojpeg0 (>= 1:1.4.0), libva-drm2 (>= 1.1.0), libva2 (>= 2.1.0), libvorbis0a (>= 1.1.2), libvorbisenc2 (>= 1.1.2), libvpx6 (>= 1.6.0), libx264-160 (>= 2:0.160.3011+gitcde9a93), zlib1g (>= 1:1.1.4)
+Maintainer: Stefan Meinecke <meinecke@greensec.de>
+Installed-Size: 48739
+Depends: libass9 (>= 1:0.13.6), libbz2-1.0, libc6 (>= 2.30), libdrm2 (>= 2.4.66), libgcc-s1 (>= 4.2), libjansson4 (>= 2.0.1), liblzma5 (>= 5.1.1alpha+20120614), libmp3lame0 (>= 3.100), libnuma1 (>= 2.0.11), libopus0 (>= 1.1), libspeex1 (>= 1.2~beta3-1), libstdc++6 (>= 5.2), libtheora0 (>= 1.0), libturbojpeg0 (>= 1:1.4.0), libva-drm2 (>= 1.1.0), libva2 (>= 2.9.0), libvorbis0a (>= 1.1.2), libvorbisenc2 (>= 1.1.2), libvpx6 (>= 1.6.0), libx264-160 (>= 2:0.160.3011+gitcde9a93), zlib1g (>= 1:1.1.4)
 Homepage: https://handbrake.fr/
 Priority: optional
 Section: graphics
-Filename: pool/main/h/handbrake/handbrake-cli_1.11.2~bullseye_amd64.deb
-Size: 53725648
-SHA256: 79e4f054a1afeed705036e77a705c3f4eb397afeb4f9297b3daeaba9beacd944
-SHA1: 0abe025c15fb91b6d77cfee64f953c6f47b583b8
-MD5sum: dc7f20a5fa48377bb26a842dedb61fa9
+Filename: pool/main/h/handbrake/handbrake-cli_1.12.0-1~bullseye_amd64.deb
+Size: 12640568
+SHA256: 698b611fd0bd0876b351a58e7238748325cefb462d963a6f7add3f3269e6e704
+SHA1: e8e3d00a328e5cf403d6dbafd2371367913e1414
+MD5sum: f5f04e547e07e86b6a83d86c4a58f17f
 Description: versatile DVD ripper and video transcoder (command line)
  HandBrake is a versatile, easy-to-use tool for converting DVDs and other
  videos into H.264, XViD, or Ogg formatted media.  It's particularly useful

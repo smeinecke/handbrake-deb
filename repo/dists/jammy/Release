@@ -1,17 +1,17 @@
 Codename: jammy
-Date: Thu, 10 Dec 2026 02:14:09 UTC
+Date: Mon, 21 Dec 2026 12:44:10 UTC
 Architectures: amd64
 Components: main
 Description: smeinecke/handbrake-deb
 MD5Sum:
- cbb06fd121ecf8ff7ae5b6e024cb9a2a 2941 main/binary-amd64/Packages
- cf707c9f250c3e18bbc508bed539081a 1091 main/binary-amd64/Packages.gz
+ 4e2b32d3230bcb151243710463150a9e 2891 main/binary-amd64/Packages
+ fe2945e6a7c409ae98bf34a4de626758 1083 main/binary-amd64/Packages.gz
  bc4a684e2508824daad740ab66c5eaa6 73 main/binary-amd64/Release
 SHA1:
- 466e84522ddbbe0165ad1829c9b7ca30075b76b9 2941 main/binary-amd64/Packages
- 4401cdd8f63a4eac1b04d5081efe641bed6e8902 1091 main/binary-amd64/Packages.gz
+ 1231c5018fef97c4b0aeccc015933ed90d71cf76 2891 main/binary-amd64/Packages
+ 1ab2a75b68684a2923ced7281817fa14daa13ea2 1083 main/binary-amd64/Packages.gz
  1be3de87c95a26028939c8d762f1f0d9ec5e89ad 73 main/binary-amd64/Release
 SHA256:
- e6f7c143223dcec7b0dc58c519f75133e8f9cf1f8902ab941a144f2fecccd22a 2941 main/binary-amd64/Packages
- 8be24797e3318c188b9c6e30603a612076632cb92201fa03e5a9a23d2cad199a 1091 main/binary-amd64/Packages.gz
+ 8ce80b06bf56baab219d56a8947ac14b0e70eeb6a8635586b5f043d1ea7b36cd 2891 main/binary-amd64/Packages
+ 12e79d8a8321879078bf950c480df76b37ae13eaa5344575831514a4b4676090 1083 main/binary-amd64/Packages.gz
  81ef8ceddcd65bc1bbac170b9744ec721f77748866000f31b74fcffa9de4b0f6 73 main/binary-amd64/Release

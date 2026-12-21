@@ -1,18 +1,18 @@
 Package: handbrake-cli
 Source: handbrake
-Version: 1.11.2~focal
+Version: 1.12.0-1~focal
 Architecture: amd64
-Maintainer: Debian Multimedia Maintainers <debian-multimedia@lists.debian.org>
-Installed-Size: 304526
-Depends: libass9 (>= 1:0.13.6), libbz2-1.0, libc6 (>= 2.30), libdrm2 (>= 2.4.66), libgcc-s1 (>= 4.2), libjansson4 (>= 2.0.1), liblzma5 (>= 5.1.1alpha+20120614), libmp3lame0 (>= 3.100), libnuma1 (>= 2.0.11), libopus0 (>= 1.1), libspeex1 (>= 1.2~beta3-1), libstdc++6 (>= 5.2), libtheora0 (>= 1.0), libturbojpeg, libva-drm2 (>= 1.1.0), libva2 (>= 2.1.0), libvorbis0a (>= 1.1.2), libvorbisenc2 (>= 1.1.2), libvpx6 (>= 1.6.0), libx264-155, zlib1g (>= 1:1.1.4)
+Maintainer: Stefan Meinecke <meinecke@greensec.de>
+Installed-Size: 49391
+Depends: libass9 (>= 1:0.13.6), libbz2-1.0, libc6 (>= 2.30), libdrm2 (>= 2.4.66), libgcc-s1 (>= 4.2), libjansson4 (>= 2.0.1), liblzma5 (>= 5.1.1alpha+20120614), libmp3lame0 (>= 3.100), libnuma1 (>= 2.0.11), libopus0 (>= 1.1), libspeex1 (>= 1.2~beta3-1), libstdc++6 (>= 5.2), libtheora0 (>= 1.0), libturbojpeg, libva-drm2 (>= 1.1.0), libva2 (>= 2.2.0), libvorbis0a (>= 1.1.2), libvorbisenc2 (>= 1.1.2), libvpx6 (>= 1.6.0), libx264-155, zlib1g (>= 1:1.1.4)
 Homepage: https://handbrake.fr/
 Priority: optional
 Section: graphics
-Filename: pool/main/h/handbrake/handbrake-cli_1.11.2~focal_amd64.deb
-Size: 55720008
-SHA256: 50dee1368198d30875f611456e1cda4158c844c3ad7730546909698f83f518ab
-SHA1: c4037b48ce5f7b035c1bdeab94bde041b5b96879
-MD5sum: 30168155eb8c2d6502c89d8685420fe2
+Filename: pool/main/h/handbrake/handbrake-cli_1.12.0-1~focal_amd64.deb
+Size: 12661924
+SHA256: 6f7384026c62ba7d269c473a0338ee417a83332a4bf2b6db1923b4fed2d05ce3
+SHA1: fa807b1c97cd1376684feecfc64c2885c414130c
+MD5sum: ab85995c94608777f7cd0f14e5b31da7
 Description: versatile DVD ripper and video transcoder (command line)
  HandBrake is a versatile, easy-to-use tool for converting DVDs and other
  videos into H.264, XViD, or Ogg formatted media.  It's particularly useful
