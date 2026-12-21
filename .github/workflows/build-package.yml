@@ -163,5 +163,6 @@ jobs:
           file: |
             *.deb
           file_target_version: ${{ github.event.inputs.flavor }}
+          skip_duplicates: true
           private_key: ${{ secrets.APT_SIGNING_KEY }}
           key_passphrase: ""
