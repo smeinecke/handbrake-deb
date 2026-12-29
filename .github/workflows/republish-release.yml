@@ -118,7 +118,7 @@ jobs:
       # published repository state.
       - name: Validate APT repo import (dry run)
         if: inputs.dry_run == true
-        uses: smeinecke/apt-repo-action@v2.3.0
+        uses: smeinecke/apt-repo-action@v2.3.1
         with:
           github_token: ${{ secrets.GH_PAT }}
           repo_supported_arch: amd64
@@ -147,7 +147,7 @@ jobs:
           retention-days: 7
       - name: Github pages APT repo
         if: inputs.dry_run != true
-        uses: smeinecke/apt-repo-action@v2.3.0
+        uses: smeinecke/apt-repo-action@v2.3.1
         with:
           github_token: ${{ secrets.GH_PAT }}
           repo_supported_arch: amd64

@@ -145,7 +145,7 @@ jobs:
           files: ./*.deb
           fail_on_unmatched_files: true
       - name: Github pages APT repo
-        uses: smeinecke/apt-repo-action@v2.3.0
+        uses: smeinecke/apt-repo-action@v2.3.1
         with:
           github_token: ${{ secrets.GH_PAT }}
           repo_supported_arch: amd64
